@@ -1,7 +1,7 @@
 /*
 Обёртка над нативным fetch для комфортной работы.
 
-Проанализируй его методы. 
+Проанализируй его методы.
 */
 
 type SearchParams = { [key: string]: string | string[] | undefined };
@@ -121,5 +121,5 @@ class HttpClient {
 }
 
 export const httpClient = new HttpClient({
-  baseUrl: "https://d05592c33a6cc070.mokky.dev",
+  baseUrl: "example",
 });

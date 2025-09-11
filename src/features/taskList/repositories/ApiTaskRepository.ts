@@ -1,7 +1,8 @@
-import { httpClient } from "../../shared/HttpClient";
-import type { Task } from "./types";
+import { httpClient } from "../../../shared/HttpClient";
+import type { TaskRepository } from "./types";
+import type { Task } from "../types";
 
-export class TaskRepository {
+export class ApiTaskRepository implements TaskRepository {
   private endpoint = "tasks";
 
   async getTasks(): Promise<Task[]> {
@@ -14,7 +15,7 @@ export class TaskRepository {
     return data;
   }
 
-  async addTask(payload: Omit<Task, "id">): Promise<Task> {
+  async addTask(payload: Task): Promise<Task> {
     const { success, data } = await httpClient.post<Task>(
       this.endpoint,
       payload,
@@ -34,4 +35,6 @@ export class TaskRepository {
       throw new Error(`Не удалось удалить задачу`);
     }
   }
+
+  async toggleTask(id: number, completed: boolean): Promise<void> {}
 }

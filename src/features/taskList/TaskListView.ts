@@ -1,3 +1,4 @@
+import type { TaskListPresenter } from "./TaskListPresenter";
 import type { Task } from "./types";
 
 export class TaskListView {
@@ -5,10 +6,12 @@ export class TaskListView {
   private list: HTMLUListElement;
   private form: HTMLFormElement;
 
-  constructor() {
+  constructor(private presenter: TaskListPresenter) {
     this.form = document.getElementById("task-form") as HTMLFormElement;
     this.input = document.getElementById("task-input") as HTMLInputElement;
     this.list = document.getElementById("task-list") as HTMLUListElement;
+
+    this.bindListeners();
   }
 
   render(tasks: Task[]) {
@@ -17,39 +20,62 @@ export class TaskListView {
     tasks.forEach((task) => this.createTask(task));
   }
 
-  bindAdd(handler: (title: string) => void) {
-    this.form.addEventListener("submit", (e) => {
+  bindAddTask() {
+    this.form.addEventListener("submit", async (e) => {
       e.preventDefault();
 
       const inputValue = this.input.value.trim();
 
       if (inputValue) {
-        handler(inputValue);
+        try {
+          await this.presenter.handleAdd(inputValue);
 
-        this.input.value = "";
+          this.input.value = "";
+        } catch {
+          // errorToast на уровне view, т.к это логика UI
+          alert("Не удалось добавить задачу");
+        }
       }
     });
   }
 
-  bindRemove(handler: (id: number) => void) {
-    this.list.addEventListener("click", (e) => {
+  bindRemoveTask() {
+    this.list.addEventListener("click", async (e) => {
       const target = e.target as HTMLElement;
 
       const btn = target.closest("button.remove-btn") as HTMLElement;
 
       if (btn) {
-        handler(Number(btn.dataset.id));
+        try {
+          await this.presenter.handleRemove(Number(btn.dataset.id));
+        } catch {
+          // errorToast на уровне view, т.к это логика UI
+          alert("Не удалось удалить задачу");
+        }
       }
     });
   }
 
-  bindToggle(handler: (id: number) => void) {
-    this.list.addEventListener("click", (e) => {
+  bindToggleTask() {
+    this.list.addEventListener("click", async (e) => {
       const span = (e.target as HTMLElement).closest("span.task-title");
       if (span) {
-        handler(Number(span.parentElement?.dataset.id));
+        try {
+          await this.presenter.handleToggle(
+            Number(span.parentElement?.dataset.id),
+          );
+        } catch {
+          // errorToast на уровне view, т.к это логика UI
+          alert("Не удалось удалить задачу");
+        }
       }
     });
+  }
+
+  private bindListeners() {
+    this.bindAddTask();
+    this.bindRemoveTask();
+    this.bindToggleTask();
   }
 
   private createTask(task: Task) {

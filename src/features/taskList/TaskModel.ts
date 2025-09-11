@@ -1,33 +1,47 @@
 import type { Task } from "./types";
+import type { TaskRepository } from "./repositories/types";
 import { Observable } from "../../shared/Observable";
 
 export class TaskModel extends Observable<Task[]> {
   private tasks: Task[] = [];
-  private idCounter = 1;
+  private id = 0;
 
-  getTasks() {
-    return this.tasks;
+  constructor(private taskRepository: TaskRepository) {
+    super();
   }
 
-  addTask(title: string) {
+  async getTasks() {
+    const tasks = await this.taskRepository.getTasks();
+
+    this.tasks = tasks;
+
+    this.notify(this.tasks);
+  }
+
+  async addTask(title: string) {
     const task: Task = {
-      id: this.idCounter++,
+      id: this.id++,
       title,
       completed: false,
     };
+
+    await this.taskRepository.addTask(task);
     this.tasks.push(task);
 
     this.notify(this.tasks);
   }
 
-  removeTask(id: number) {
+  async removeTask(id: number) {
+    await this.taskRepository.removeTask(id);
     this.tasks = this.tasks.filter((t) => t.id !== id);
     this.notify(this.tasks);
   }
 
-  toggleTask(id: number) {
+  async toggleTask(id: number) {
     const task = this.tasks.find((t) => t.id === id);
+
     if (task) {
+      await this.taskRepository.toggleTask(id, !task.completed);
       task.completed = !task.completed;
     }
 
